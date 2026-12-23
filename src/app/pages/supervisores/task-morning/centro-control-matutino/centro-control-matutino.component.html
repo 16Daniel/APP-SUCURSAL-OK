@@ -141,50 +141,7 @@
                   </div>
                 </ion-col>
           <!-- -----------asistencias ---------------->
-          <ion-col *ngIf="data[0]" size="6">
-            <!-- <ion-card (click)="validacionAsistencia()"> -->
-              <ion-card>
-              <ion-card-content>
-                <ion-row size="12">
-                  <ion-col size="3" class="ion-align-self-center">
-                    <img *ngIf="data[0].isComplete === false" src="./assets/icon/ilustracion_asistencias_inc.png" alt="" />
-                    <!-- <img *ngIf="data[0].isComplete === false" src="./assets/icon/ilustracion_asistencias_inc.png" alt="" /> -->
-                    <img *ngIf="data[0].isComplete === true" src="./assets/icon/ilustracion_check.png" alt=""/>
-                  </ion-col>
-                  <ion-col size="9">
-                    <ion-row size="12">
-                      <ion-col size="12">
-                        <div>
-                          <h3 class="title-tareas-inact">
-                            ASISTENCIAS
-                          </h3>
-                        </div>
-                      </ion-col>
-                      <ion-col size="12">
-                        <div>
-                          <span>
-                            
-                          </span>
-                        </div>
-                        
-                      </ion-col>
-                      <ion-col size="12">
-                        <span class="title-progress-bar">NIVEL DE PROGRESO</span>
-                        <br>
-                        <ion-progress-bar color="medium" [value]="data[0].percentage"></ion-progress-bar>
-                        <br>
-                        <div class="margin-completado">
-                          <span class="title-progress-bar">
-                            {{ data[0].percentage }}% COMPLETADO
-                          </span>
-                        </div>
-                      </ion-col>
-                    </ion-row>
-                  </ion-col>
-                </ion-row>
-              </ion-card-content>
-            </ion-card>
-          </ion-col>
+          
           <!-------------- gas ------------------------>
           <ion-col size="6" *ngIf="data[1]">
             <ion-card (click)="validacionGas(data[1].id)">
@@ -230,49 +187,7 @@
           </ion-col>
 
           <!-------------- VOLADO DE EFECTIVO ------------>
-          <!-- *ngIf="data[3]" -->
-          <ion-col size="6" *ngIf="data[5]">
-            <!-- aqui se envia el id de sucursal -->
-            <!-- data[8].id -->
-            <ion-card (click)="voladoEfectivo(0)">
-              <ion-card-content>
-                <ion-row size="12">
-                  <ion-col size="3" class="ion-align-self-center">
-                    <img *ngIf="this.cant === true" src="./assets/icon/ilustracion_volado_de_efectivo.png" alt="" />
-                    <img *ngIf="this.cant === false" src="./assets/icon/ilustracion_check.png" alt=""/>
-                  </ion-col>
-                  <ion-col size="9">
-                    <ion-row size="12">
-                      <ion-col size="12">
-                        <div class="valueVolado">
-                          <!-- <h3 class="title-tareas">VOLADO: {{ valueVolado.message | currency}}</h3> -->
-                          <h3 class="title-tareas">VOLADO EFECTIVO</h3>
-                        </div>
-                      </ion-col>
-                      <!-- 100%
-                      *ngIf="data[3].isComplete === true"-->
-                      <ion-col size="12">
-                        <span class="title-progress-bar">NIVEL DE PROGRESO</span>
-                        <br>
-                        <!-- [color]="data[3].color"
-                          [value]="data[3].percentage" -->
-                        <ion-progress-bar *ngIf="this.cant === true" color="danger" value="0">
-                        </ion-progress-bar>
-                        <ion-progress-bar *ngIf="this.cant === false" color="success" value="1">
-                        </ion-progress-bar>
-                        <br>
-                        <div class="margin-completado">
-                          <span *ngIf="this.cant === true" class="title-progress-bar">0% COMPLETADO</span>
-                          <span *ngIf="this.cant === false" class="title-progress-bar">100% COMPLETADO</span>
-                        </div>
-                      </ion-col>
-                    </ion-row>
-                  </ion-col>
-                </ion-row>
-              </ion-card-content>
-            </ion-card>
-          </ion-col>
-
+          
           <!-- ------------salon montado------------ -->
           <ion-col size="6" *ngIf="data[2]">
             <ion-card (click)="salonMontado(this.user.branchId)">

@@ -147,8 +147,8 @@ export class CentroControlVespertinoComponent implements OnInit, OnDestroy  {
           //SE ASIGNA EL VALOR DE LA TAREA ALARMA
           //this.data.filter(data => data.name === "ALARMA").map(data => {this.Alarma = data.isComplete;});
 
-          console.log('control volado', this.completada);
-          this.notificationVoladoEfectivo();
+         // console.log('control volado', this.completada);
+         // this.notificationVoladoEfectivo();
         //  if(Number(this.valueVolado.message) < 3000){
         //     this.cant = false;
      
@@ -456,7 +456,7 @@ export class CentroControlVespertinoComponent implements OnInit, OnDestroy  {
     startTimer() {
       this.stopTimer();
       this.contador = setInterval((n) => { 
-        this.notificationVoladoEfectivo();
+       // this.notificationVoladoEfectivo();
         this.invMensualActivo();
         this.tiempoCaptura();
         this.turnoActual();

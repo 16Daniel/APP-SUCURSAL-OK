@@ -20,6 +20,8 @@ import { AudioService } from 'src/app/services/audio.service';
 export class CentroControlMatutinoComponent implements OnInit, OnDestroy {
   public matutino = 1;
   public user;
+  public region;
+  private regionRequest: Promise<void>;
   public data: any[] = [];
   public dataNotification: any = [];
   // nombre de sucursal
@@ -89,6 +91,7 @@ export class CentroControlMatutinoComponent implements OnInit, OnDestroy {
     this.user = JSON.parse(localStorage.getItem('userData'));
     this.task = this.routerActive.snapshot.paramMap.get(`idTarea`);
     this.branchId = this.user.branchId;
+    this.getRegion();
     console.log('user', this.user);
     //this.getNotification();
     //this.notificationVoladoEfectivo();
@@ -137,7 +140,7 @@ export class CentroControlMatutinoComponent implements OnInit, OnDestroy {
           //SE ASIGNA EL VALOR DE LA TAREA DE VOLADO DE EFECTIVO
           this.data.filter(data => data.name === "Volado de efectivo").map(data => {this.completada = data.isComplete;});
           console.log('control volado', this.completada);
-          this.notificationVoladoEfectivo();
+          // this.notificationVoladoEfectivo();
           this.load.dismiss();
           this.segundaCarga(); 
         }
@@ -158,7 +161,7 @@ export class CentroControlMatutinoComponent implements OnInit, OnDestroy {
     this.contador = setInterval((n) => { 
       this.turnoActual();
       this.invMensualActivo();
-      this.notificationVoladoEfectivo();
+      // this.notificationVoladoEfectivo();
       this.tiempoCaptura();
       console.log('muestra timer'); }, 20000);
   }
@@ -171,9 +174,33 @@ export class CentroControlMatutinoComponent implements OnInit, OnDestroy {
   invMensualActivo(){
     this.GetCapturaInventario();
     var Hrs = new Date().getHours();
+    var minutos = new Date().getMinutes();
+    var horaActual = (Hrs * 60) + minutos;
     var ampm = Hrs >= 12 ? 'PM' : 'AM';
 
     this.today = new Date();
+    var horarioEspecial = false;
+    var horaInicioEspecial = 0;
+    var horaFinEspecial = 0;
+
+    if (this.today.getFullYear() == 2026 &&
+        this.today.getMonth() == 11 &&
+        (this.today.getDate() == 24 || this.today.getDate() == 31)) {
+      horarioEspecial = true;
+      horaInicioEspecial = (11 * 60);
+      horaFinEspecial = (13 * 60) + 30;
+    }
+    else if ((this.today.getFullYear() == 2026 &&
+              this.today.getMonth() == 11 &&
+              this.today.getDate() == 25) ||
+             (this.today.getFullYear() == 2027 &&
+              this.today.getMonth() == 0 &&
+              this.today.getDate() == 1)) {
+      horarioEspecial = true;
+      horaInicioEspecial = (14 * 60);
+      horaFinEspecial = (16 * 60) + 30;
+    }
+
     var tomorrow = new Date();
     var yesterday = new Date();
     yesterday.setDate(yesterday.getDate() -1);
@@ -188,27 +215,29 @@ export class CentroControlMatutinoComponent implements OnInit, OnDestroy {
 
     if(hoy ==1 ){
     var time = this.today.getHours();
-    if ( time < 13 && time >=3) {
+    if ( time < 18 && time >=3) {
       this.activoInv = 1;
       
     }
     else{
-      
+
       this.activoInv = 0;
     }
+
     console.log('inv muestra: ', this.activoInv); 
     }
-    if(this.activoInv == 0){
-      
-      if(ampm == "AM" && Hrs >= 7 && Hrs <= 11 && this.CapturaInv == 1){
+    if(this.activoInv == 0 || horarioEspecial){
+
+      var horarioValido = horarioEspecial
+        ? horaActual >= horaInicioEspecial && horaActual <= horaFinEspecial
+        : ampm == "AM" && Hrs >= 7 && Hrs <= 11;
+      if(horarioValido && this.CapturaInv == 1){
        this.SemInv = true;
        this.invartsem = this.today.getDay() == 0;
       }
       else{
 
         this.SemInv = false;
-        
-      
       }
       console.log('inventario status mat: ', this.SemInv);
       console.log('ampm: ', ampm);
@@ -479,69 +508,90 @@ export class CentroControlMatutinoComponent implements OnInit, OnDestroy {
     timeTemp = `${hourString}:${minuteString}:00`;
     this.time = `${date}T${timeTemp}`;
     console.log('format date', this.time);
-    this.service.serviceGeneralGet(`CashRegisterShortage/GetCash?id_sucursal=${this.user.branch}&dataBase=${this.user.dataBase}`).subscribe(resp => {
-      if (resp.message > 3000) {
+    // this.service.serviceGeneralGet(`CashRegisterShortage/GetCash?id_sucursal=${this.user.branch}&dataBase=${this.user.dataBase}`).subscribe(resp => {
+    //   if (resp.message > 3000) {
         
-        // si entra success el volado es mayor a 3000
-        this.valueVolado = resp;
-        this.valueVolado.message = Number(this.valueVolado.message);
-        this.valueVolado.time = this.time;
-        this.valueVolado.message = Number(this.valueVolado.message);
-        localStorage.setItem('valueVolado', JSON.stringify(this.valueVolado));
-        //SE DETINE EL TIMER DE ACTUALIZADO DE VOLADO
-        this.audioLoop();
-        this.stopTimer();
-        this.alertVolado();
-        console.log('succes 3000 ', resp)
+    //     // si entra success el volado es mayor a 3000
+    //     this.valueVolado = resp;
+    //     this.valueVolado.message = Number(this.valueVolado.message);
+    //     this.valueVolado.time = this.time;
+    //     this.valueVolado.message = Number(this.valueVolado.message);
+    //     localStorage.setItem('valueVolado', JSON.stringify(this.valueVolado));
+    //     //SE DETINE EL TIMER DE ACTUALIZADO DE VOLADO
+    //     this.audioLoop();
+    //     this.stopTimer();
+    //     this.alertVolado();
+    //     console.log('succes 3000 ', resp)
         
-      }
-      else {
+    //   }
+    //   else {
 
-        // prueba
-        // this.valueVolado = resp;
-        // this.valueVolado.message = 3000;
-        // this.valueVolado.time = this.time;
-        // console.log('valor', this.valueVolado);
-        // localStorage.setItem('valueVolado', JSON.stringify(this.valueVolado));
-        // this.alertVolado();
-        // //
-        // this.valueVolado = resp;
-        // this.valueVolado.time = this.time;
-        this.valueVolado = resp;
-        this.valueVolado.message = Number(this.valueVolado.message);
-        localStorage.setItem('valueVolado', JSON.stringify(this.valueVolado));
-        console.log('Aun no hay 3mil pesos', this.valueVolado);
+    //     // prueba
+    //     // this.valueVolado = resp;
+    //     // this.valueVolado.message = 3000;
+    //     // this.valueVolado.time = this.time;
+    //     // console.log('valor', this.valueVolado);
+    //     // localStorage.setItem('valueVolado', JSON.stringify(this.valueVolado));
+    //     // this.alertVolado();
+    //     // //
+    //     // this.valueVolado = resp;
+    //     // this.valueVolado.time = this.time;
+    //     this.valueVolado = resp;
+    //     this.valueVolado.message = Number(this.valueVolado.message);
+    //     localStorage.setItem('valueVolado', JSON.stringify(this.valueVolado));
+    //     console.log('Aun no hay 3mil pesos', this.valueVolado);
 
-      }
+    //   }
       
-      if(this.valueVolado.message < 3000){
-        this.cant = false;
+    //   if(this.valueVolado.message < 3000){
+    //     this.cant = false;
  
-        if(this.completada === false){
-        this.barProgressTask =0;
-        this.barProgressTask = this.barProgressTask1 + 16.66666666666667;
-        }
+    //     if(this.completada === false){
+    //     this.barProgressTask =0;
+    //     this.barProgressTask = this.barProgressTask1 + 16.66666666666667;
+    //     }
 
-     }
-     else{
-      if(this.valueVolado.message == undefined){
-        this.cant = false;
-        if(this.completada === false){
-          this.barProgressTask =0;
-          this.barProgressTask = this.barProgressTask1 + 16.66666666666667;
-          }
-       }
-       else{
-        this.cant = true;
+    //  }
+    //  else{
+    //   if(this.valueVolado.message == undefined){
+    //     this.cant = false;
+    //     if(this.completada === false){
+    //       this.barProgressTask =0;
+    //       this.barProgressTask = this.barProgressTask1 + 16.66666666666667;
+    //       }
+    //    }
+    //    else{
+    //     this.cant = true;
  
-        if(this.completada === true){
-          this.barProgressTask =0;
-          this.barProgressTask = this.barProgressTask1 - 16.66666666666667;
-          }
-        }
-     }
+    //     if(this.completada === true){
+    //       this.barProgressTask =0;
+    //       this.barProgressTask = this.barProgressTask1 - 16.66666666666667;
+    //       }
+    //     }
+    //  }
 
-    });
+    // });
+  }
+
+  getRegion(): Promise<void>{
+    if (!this.regionRequest) {
+      this.regionRequest = this.service
+        .serviceGeneralGet(`Dashboard/getRegion/${this.user.branch}`)
+        .toPromise()
+        .then((resp) => {
+          if (resp.success) {
+            this.region = resp.region;
+          }
+          else {
+            console.error('No fue posible consultar la región de la sucursal.', resp);
+          }
+        })
+        .catch((error) => {
+          console.error('Error al consultar la región de la sucursal.', error);
+        });
+    }
+
+    return this.regionRequest;
   }
   async alertVolado(){
     if (this.valueVolado.success === true) {
